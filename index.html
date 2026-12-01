@@ -3,66 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carousel Lamp - 梦幻八音盒</title>
-    
-    <!-- 引入外部 CSS 文件 -->
+    <meta name="theme-color" content="#120a1b">
+    <title>Carousel Lamp </title>
+
     <link rel="stylesheet" href="style.css">
 
-    <!-- 引入 MediaPipe 依赖 -->
+    <!-- MediaPipe 手势识别依赖 -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 </head>
-<body>
+<body data-theme="rose">
 
-    <!-- 入场唤醒界面 -->
-    <div class="intro-overlay" id="introOverlay">
-        <div class="intro-title">Carousel Lamp</div>
-        <div class="intro-hint">请将手放入镜头中，张开五指<br>即可唤醒八音盒与音乐</div>
-        <button class="intro-btn" onclick="startExperience()">或者点此进入</button>
-    </div>
-
-    <!-- 背景音乐 (请确保同目录下有 bgm.mp3) -->
-    <audio id="bgm" src=".bgm.mp3/" loop></audio>
-
-    <!-- Canvas 粒子背景 -->
+    <!-- ============ 氛围层 ============ -->
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
     <canvas id="particleCanvas"></canvas>
-    
-    <!-- 标题 -->
-    <div class="title-logo">Carousel<br>Lamp</div>
+    <div class="finger-light" id="fingerLight"></div>
 
-    <!-- 3D 场景 -->
-    <div class="scene">
-        <div class="carousel">
-            <!-- 八音盒主体图片 (请确保同目录下有 bayinhe.png) -->
-            <div class="carousel-main-img"></div>
-            <!-- 照片环动态生成区 -->
-            <div class="photo-ring" id="photoRing"></div>
+    <!-- ============ 入场引导 ============ -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="intro-frame">
+            <div class="intro-ornament">✦ &nbsp; ✧ &nbsp; ✦</div>
+            <div class="intro-kicker">A MEMORY MUSIC BOX</div>
+            <h1 class="intro-title">Carousel <em>Lamp</em></h1>
+            <div class="intro-sub">旋 转 的 八 音 盒 &nbsp;·&nbsp; 留下记忆里的瞬间</div>
+            <div class="intro-chips">
+                <span>🖐 张开手掌 · 点亮</span>
+                <span>👌 OK · 翻看相册</span>
+                <span>👐 双手张开 · 起风</span>
+            </div>
+            <button class="intro-btn" id="introBtn"><span>唤醒八音盒</span><i>→</i></button>
+            <div class="intro-note">也可以直接把手放进镜头 · 无需点击</div>
         </div>
     </div>
 
-    <!-- 底部手势状态提示栏 -->
-    <div class="toolbar">
-        <button class="btn" id="btnAdd">✌️ 挂相片</button>
-        <button class="btn" id="btnWind">👐 双手起风</button>
-        <button class="btn" id="btnPause">✊ 双手握拳</button>
-        <button class="btn" id="btnLight">🖐 开灯</button>
-        <button class="btn" id="btnOk">👌 OK查看</button>
+    <!-- ============ 顶部栏 ============ -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">✧</div>
+            <div>
+                <div class="brand-name">Carousel Lamp</div>
+                <div class="brand-sub">梦 幻 八 音 盒</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <div class="status-pill" id="cameraStatus">
+                <span class="status-dot"></span>
+                <span id="cameraStatusText">正在连接镜头…</span>
+            </div>
+            <div class="theme-switch" id="themeSwitch" title="切换氛围色（挥手也可以）">
+                <button class="theme-dot active" data-theme="rose"  style="--dot:#ff6b81" title="玫瑰金"></button>
+                <button class="theme-dot"        data-theme="aurora" style="--dot:#7ee8fa" title="极光蓝"></button>
+                <button class="theme-dot"        data-theme="amber"  style="--dot:#ffb347" title="琥珀夜"></button>
+            </div>
+            <button class="icon-btn" id="btnSound" title="背景音乐开关">♪</button>
+            <button class="icon-btn" id="btnHelp" title="玩法说明 (H)">?</button>
+        </div>
+    </header>
+
+    <!-- ============ 左侧实时识别面板 ============ -->
+    <aside class="hud" id="hud">
+        <div class="hud-label">当前手势 <span>LIVE GESTURE</span></div>
+        <div class="hud-main">
+            <div class="hud-icon" id="hudIcon">✧</div>
+            <div class="hud-info">
+                <div class="hud-name" id="hudName">等待感应</div>
+                <div class="hud-desc" id="hudDesc">把手放进镜头试试</div>
+            </div>
+        </div>
+        <div class="confidence">
+            <div class="confidence-bar"><i id="confidenceFill"></i></div>
+            <span id="confidenceText">0%</span>
+        </div>
+        <div class="hud-foot">
+            <span id="handCount">0 只手</span>
+            <span id="likeCount">♡ 0</span>
+        </div>
+    </aside>
+
+    <!-- ============ 主舞台 ============ -->
+    <main class="stage">
+        <div class="stage-glow"></div>
+        <div class="scene">
+            <div class="carousel" id="carousel">
+                <div class="carousel-halo"></div>
+                <div class="photo-ring" id="photoRing">
+                    <div class="photo-ring-inner" id="photoRingInner"></div>
+                </div>
+                <div class="carousel-main-img"></div>
+                <div class="carousel-base"></div>
+            </div>
+        </div>
+        <div class="stage-caption"><i></i>用 手 势 转 动 回 忆<i></i></div>
+    </main>
+
+    <!-- ============ 右侧手势图鉴 ============ -->
+    <aside class="guide" id="guidePanel">
+        <div class="guide-head"><span>手势图鉴</span><small>GESTURE GUIDE</small></div>
+        <ul class="guide-list" id="guideList">
+            <li data-gesture="open"><span class="g-emoji">🖐</span><span class="g-text"><b>张开手掌</b><small>点亮的梦</small></span><kbd>4</kbd></li>
+            <li data-gesture="scissors"><span class="g-emoji">✌️</span><span class="g-text"><b>剪刀手</b><small>挂一张相片</small></span><kbd>1</kbd></li>
+            <li data-gesture="ok"><span class="g-emoji">👌</span><span class="g-text"><b>OK 手势</b><small>翻看相册</small></span><kbd>5</kbd></li>
+            <li data-gesture="thumbUp"><span class="g-emoji">👍</span><span class="g-text"><b>点赞</b><small>撒下爱心</small></span><kbd>6</kbd></li>
+            <li data-gesture="point"><span class="g-emoji">☝️</span><span class="g-text"><b>伸出食指</b><small>指尖聚光</small></span><kbd>7</kbd></li>
+            <li data-gesture="fist"><span class="g-emoji">✊</span><span class="g-text"><b>握拳</b><small>暂停 / 继续</small></span><kbd>3</kbd></li>
+            <li data-gesture="wind"><span class="g-emoji">👐</span><span class="g-text"><b>双手张开</b><small>起风啦</small></span><kbd>2</kbd></li>
+            <li data-gesture="twoFist"><span class="g-emoji">🤛</span><span class="g-text"><b>双手握拳</b><small>熄灯</small></span><kbd>0</kbd></li>
+            <li data-gesture="swipe"><span class="g-emoji">↔️</span><span class="g-text"><b>左右挥动</b><small>转动 / 切图</small></span><kbd>← →</kbd></li>
+            <li data-gesture="wave"><span class="g-emoji">🌈</span><span class="g-text"><b>举高挥手</b><small>张开手掌左右挥两下换氛围</small></span><kbd>T</kbd></li>
+        </ul>
+    </aside>
+
+    <!-- ============ 底部操作栏 ============ -->
+    <nav class="toolbar" id="toolbar">
+        <button class="tool" id="btnAdd"   data-action="photo"><span class="tool-emoji">✌️</span><span>挂相片</span><kbd>1</kbd></button>
+        <button class="tool" id="btnWind"  data-action="wind"><span class="tool-emoji">👐</span><span>起风</span><kbd>2</kbd></button>
+        <button class="tool" id="btnPause" data-action="pause"><span class="tool-emoji">✊</span><span>暂停</span><kbd>3</kbd></button>
+        <button class="tool" id="btnLight" data-action="light"><span class="tool-emoji">🖐</span><span>灯光</span><kbd>4</kbd></button>
+        <button class="tool" id="btnOk"    data-action="viewer"><span class="tool-emoji">👌</span><span>相册</span><kbd>5</kbd></button>
+        <button class="tool" id="btnLike"  data-action="like"><span class="tool-emoji">👍</span><span>点赞</span><kbd>6</kbd></button>
+        <button class="tool" id="btnPoint" data-action="point"><span class="tool-emoji">☝️</span><span>聚光</span><kbd>7</kbd></button>
+    </nav>
+
+    <!-- ============ 摄像头预览 + 骨架叠加 ============ -->
+    <div class="camera-preview" id="cameraPreview">
+        <div class="cam-head">
+            <span class="live-dot"></span><span>LIVE</span>
+            <button id="camToggle" title="收起 / 展开">−</button>
+        </div>
+        <div class="cam-body" id="camBody"><canvas id="handCanvas"></canvas></div>
+        <div class="cam-foot" id="camFoot">正在识别手部…</div>
     </div>
 
-    <!-- 拍照闪光特效层 -->
+    <!-- ============ 特效层 ============ -->
     <div class="flash-overlay" id="flashOverlay"></div>
+    <div class="toast-stack" id="toastStack"></div>
 
-    <!-- 全景大图查看遮罩 -->
+    <!-- ============ 大图浏览 ============ -->
     <div class="fullscreen-photo-overlay" id="photoOverlay">
-        <div class="big-photo">
-            <img id="bigPhotoImg" src="" alt="memory">
+        <button class="nav-arrow prev" id="photoPrev" aria-label="上一张">‹</button>
+        <div class="viewer-wrap">
+            <div class="big-photo" id="bigPhoto">
+                <img id="bigPhotoImg" src="" alt="memory">
+                <div class="photo-note" id="photoNote">MEMORY</div>
+            </div>
+            <div class="viewer-meta">
+                <span class="photo-counter" id="photoCounter">01 / 08</span>
+                <span class="switch-hint">挥手 / 左右滑动切换 · 握拳退出</span>
+            </div>
         </div>
-        <div class="switch-hint">← 向左摆手切换 / 向右摆手切换 →</div>
+        <button class="nav-arrow next" id="photoNext" aria-label="下一张">›</button>
+        <button class="viewer-close" id="photoClose" aria-label="关闭">✕</button>
     </div>
 
-    <!-- 引入外部 JS 文件 (放在 body 最底部保证 DOM 加载完毕) -->
+    <!-- ============ 玩法说明 ============ -->
+    <div class="help-overlay" id="helpOverlay">
+        <div class="help-card">
+            <button class="help-close" id="helpClose" aria-label="关闭">✕</button>
+            <div class="help-kicker">HOW TO PLAY</div>
+            <h2>用手势，唤醒一段回忆</h2>
+            <p>请允许摄像头权限，把手放进右下角的画面里。识别成功后左上方会显示当前手势，五指张开即可自动开场。</p>
+            <div class="help-grid">
+                <div><b>🖐</b><span>张开 = 开灯</span></div>
+                <div><b>✌️</b><span>剪刀手 = 挂相片</span></div>
+                <div><b>👌</b><span>OK = 看相册</span></div>
+                <div><b>👍</b><span>点赞 = 爱心雨</span></div>
+                <div><b>☝️</b><span>食指 = 指尖聚光</span></div>
+                <div><b>✊</b><span>握拳 = 暂停 / 继续</span></div>
+                <div><b>👐</b><span>双手张开 = 起风</span></div>
+                <div><b>🤛</b><span>双手握拳 = 熄灯</span></div>
+                <div><b>↔️</b><span>挥动 = 转木马 / 切图</span></div>
+                <div><b>🌈</b><span>举高挥手 = 换氛围色</span></div>
+            </div>
+            <p class="help-tip">没有摄像头也没关系：底部按钮、键盘 1–7、T 换色、H 帮助、Esc 关闭，全部功能都可以体验。</p>
+        </div>
+    </div>
+
+    <!-- 背景音乐：修正为正确的相对路径 -->
+    <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
+
     <script src="main.js"></script>
-        <!-- 摄像头画面显示区域 (右下角) -->
-    <div class="camera-preview" id="cameraPreview"></div>
 </body>
 </html>
