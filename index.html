@@ -32,7 +32,7 @@
             <div class="intro-chips">
                 <span>🖐 张开手掌 · 点亮</span>
                 <span>👌 OK · 翻看相册</span>
-                <span>👐 双手张开 · 起风</span>
+                <span>✌️ 剪刀手 · 拍照片</span>
             </div>
             <button class="intro-btn" id="introBtn"><span>唤醒八音盒</span><i>→</i></button>
             <div class="intro-note">也可以直接把手放进镜头 · 无需点击</div>
@@ -45,7 +45,7 @@
             <div class="brand-mark">✧</div>
             <div>
                 <div class="brand-name">Carousel Lamp</div>
-                <div class="brand-sub">梦 幻 八 音 盒</div>
+                <div class="brand-sub"></div>
             </div>
         </div>
         <div class="top-actions">
@@ -53,7 +53,7 @@
                 <span class="status-dot"></span>
                 <span id="cameraStatusText">正在连接镜头…</span>
             </div>
-            <div class="theme-switch" id="themeSwitch" title="切换氛围色（挥手也可以）">
+            <div class="theme-switch" id="themeSwitch" title="切换氛围色">
                 <button class="theme-dot active" data-theme="rose"  style="--dot:#ff6b81" title="玫瑰金"></button>
                 <button class="theme-dot"        data-theme="aurora" style="--dot:#7ee8fa" title="极光蓝"></button>
                 <button class="theme-dot"        data-theme="amber"  style="--dot:#ffb347" title="琥珀夜"></button>
@@ -109,10 +109,6 @@
             <li data-gesture="thumbUp"><span class="g-emoji">👍</span><span class="g-text"><b>点赞</b><small>撒下爱心</small></span><kbd>6</kbd></li>
             <li data-gesture="point"><span class="g-emoji">☝️</span><span class="g-text"><b>伸出食指</b><small>指尖聚光</small></span><kbd>7</kbd></li>
             <li data-gesture="fist"><span class="g-emoji">✊</span><span class="g-text"><b>握拳</b><small>暂停 / 继续</small></span><kbd>3</kbd></li>
-            <li data-gesture="wind"><span class="g-emoji">👐</span><span class="g-text"><b>双手张开</b><small>起风啦</small></span><kbd>2</kbd></li>
-            <li data-gesture="twoFist"><span class="g-emoji">🤛</span><span class="g-text"><b>双手握拳</b><small>熄灯</small></span><kbd>0</kbd></li>
-            <li data-gesture="swipe"><span class="g-emoji">↔️</span><span class="g-text"><b>左右挥动</b><small>转动 / 切图</small></span><kbd>← →</kbd></li>
-            <li data-gesture="wave"><span class="g-emoji">🌈</span><span class="g-text"><b>举高挥手</b><small>张开手掌左右挥两下换氛围</small></span><kbd>T</kbd></li>
         </ul>
     </aside>
 
@@ -151,7 +147,7 @@
             </div>
             <div class="viewer-meta">
                 <span class="photo-counter" id="photoCounter">01 / 08</span>
-                <span class="switch-hint">挥手 / 左右滑动切换 · 握拳退出</span>
+                <span class="switch-hint">点击箭头切换 · 握拳退出</span>
             </div>
         </div>
         <button class="nav-arrow next" id="photoNext" aria-label="下一张">›</button>
@@ -172,16 +168,12 @@
                 <div><b>👍</b><span>点赞 = 爱心雨</span></div>
                 <div><b>☝️</b><span>食指 = 指尖聚光</span></div>
                 <div><b>✊</b><span>握拳 = 暂停 / 继续</span></div>
-                <div><b>👐</b><span>双手张开 = 起风</span></div>
-                <div><b>🤛</b><span>双手握拳 = 熄灯</span></div>
-                <div><b>↔️</b><span>挥动 = 转木马 / 切图</span></div>
-                <div><b>🌈</b><span>举高挥手 = 换氛围色</span></div>
             </div>
-            <p class="help-tip">没有摄像头也没关系：底部按钮、键盘 1–7、T 换色、H 帮助、Esc 关闭，全部功能都可以体验。</p>
+            <p class="help-tip">没有摄像头也没关系：底部按钮、键盘 1-7、H 帮助、Esc 关闭，全部功能都可以体验。</p>
         </div>
     </div>
 
-    <!-- 背景音乐：修正为正确的相对路径 -->
+    <!-- 背景音乐 -->
     <audio id="bgm" src="./bgm.mp3" loop preload="auto"></audio>
 
     <script src="main.js"></script>
